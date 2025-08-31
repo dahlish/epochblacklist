@@ -1,0 +1,11 @@
+## Interface: 30300
+## Title: Epoch Blacklist
+## Notes: Blacklist button + GUI in Friends. Warns on whisper/party/raid. Chat right-click + party/raid icons.
+## Author: Dahlish
+## Version: 1.3.6
+## SavedVariables: EpochBlacklistDB
+
+Core.lua
+UI.lua
+Menu.lua
+Icons.lua
