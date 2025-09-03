@@ -2,7 +2,7 @@
 ## Title: Epoch Blacklist
 ## Notes: Blacklist button + GUI in Friends. Warns on whisper/party/raid. Chat right-click + party/raid icons.
 ## Author: Dahlish
-## Version: 1.3.6
+## Version: 1.3.7
 ## SavedVariables: EpochBlacklistDB
 
 Core.lua
