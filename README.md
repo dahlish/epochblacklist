@@ -2,7 +2,7 @@
 
 Lightweight blacklist for WotLK 3.3.5a, primarily made for **Project Epoch**. Adds a **Blacklist** button to the Friends window and a small modal panel to manage names. Warns when a blacklisted player whispers you or is in your party/raid. Includes chat right‑click integration and red X icons on party/raid frames.
 
-**Author:** Dahlish • **License:** MIT • **Version:** 1.3.6
+**Author:** Dahlish • **License:** MIT • **Version:** 1.3.7
 
 ## Features
 - Modal GUI with add/remove names
