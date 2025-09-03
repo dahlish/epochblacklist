@@ -3,25 +3,33 @@ local EBL = EpochBlacklist
 if not EBL then return end
 
 -- =========================
--- Friends Button (in grey area)
+-- Friends Button (Friends tab only)
 -- =========================
 function EBL:CreateFriendsButton()
   if self.friendsButton or not FriendsFrame then return end
 
-  local btn = CreateFrame("Button", "EBL_FriendsBlacklistButton", FriendsFrame, "UIPanelButtonTemplate")
+  -- Parent the button to the *Friends* subframe so it hides on other tabs.
+  local parent = FriendsListFrame or FriendsFrame
+
+  local btn = CreateFrame("Button", "EBL_FriendsBlacklistButton", parent, "UIPanelButtonTemplate")
   btn:SetSize(90, 22)
   btn:SetText("Blacklist")
 
   if FriendsFrameFriendsScrollFrame then
     btn:SetPoint("BOTTOMRIGHT", FriendsFrameFriendsScrollFrame, "TOPRIGHT", -2, 6)
   else
-    btn:SetPoint("TOPRIGHT", FriendsFrame, "TOPRIGHT", -44, -72)
+    btn:SetPoint("TOPRIGHT", parent, "TOPRIGHT", -44, -72)
   end
-  btn:SetFrameLevel((FriendsFrame:GetFrameLevel() or 1) + 3)
+  btn:SetFrameLevel((parent:GetFrameLevel() or 1) + 3)
 
   btn:SetScript("OnClick", function()
     if not EBL.frame then EBL:CreateUI() end
-    if EBL.frame:IsShown() then EBL.frame:Hide() else EBL.frame:Show(); EBL:RefreshList() end
+    if EBL.frame:IsShown() then
+      EBL.frame:Hide()
+    else
+      EBL.frame:Show()
+      EBL:RefreshList()
+    end
   end)
 
   btn:SetScript("OnEnter", function(self)
@@ -32,16 +40,32 @@ function EBL:CreateFriendsButton()
   end)
   btn:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
+  -- If the main Friends window hides, make sure our bits hide too.
   FriendsFrame:HookScript("OnHide", function()
     if EBL.frame then EBL.frame:Hide() end
     if EBL.blocker then EBL.blocker:Hide() end
   end)
 
+  -- If the user switches tabs away from Friends, hide the EBL panel.
+  local function HidePanelIfNotOnFriends()
+    if EBL.frame and EBL.frame:IsShown() then
+      if not (FriendsListFrame and FriendsListFrame:IsShown()) then
+        EBL.frame:Hide()
+      end
+    end
+  end
+  if type(FriendsFrame_ShowSubFrame) == "function" then
+    hooksecurefunc("FriendsFrame_ShowSubFrame", HidePanelIfNotOnFriends)
+  end
+  if type(FriendsFrame_Update) == "function" then
+    hooksecurefunc("FriendsFrame_Update", HidePanelIfNotOnFriends)
+  end
+
   self.friendsButton = btn
 end
 
 -- =========================
--- GUI Panel (modal)
+-- GUI Panel (modal over FriendsFrame)
 -- =========================
 local ROW_HEIGHT, VISIBLE_ROWS = 18, 12
 
@@ -50,25 +74,25 @@ function EBL:CreateUI()
 
   local anchor = FriendsFrameFriendsScrollFrame or FriendsFrame
 
-  -- Create a blocker that covers the whole FriendsFrame and eats clicks
+  -- modal blocker over the Friends window
   if not self.blocker then
     local b = CreateFrame("Frame", "EBL_Blocker", FriendsFrame)
     b:SetAllPoints(FriendsFrame)
     b:SetFrameStrata("DIALOG")
     b:SetFrameLevel((FriendsFrame:GetFrameLevel() or 1) + 1)
-    b:EnableMouse(true)        -- absorb clicks
-    b:EnableMouseWheel(true)   -- absorb wheel scroll
+    b:EnableMouse(true)
+    b:EnableMouseWheel(true)
     b:Hide()
     self.blocker = b
   end
 
-  -- Our panel, above the blocker
+  -- our panel above the blocker
   local f = CreateFrame("Frame", "EBL_Frame", FriendsFrame)
   f:SetSize(280, 300)
   f:SetPoint("TOPRIGHT", anchor, "TOPRIGHT", -18, 0)
   f:SetFrameStrata("DIALOG")
   f:SetFrameLevel(self.blocker:GetFrameLevel() + 1)
-  f:EnableMouse(true)          -- panel itself also grabs mouse
+  f:EnableMouse(true)
   f:SetBackdrop({
     bgFile   = "Interface\\DialogFrame\\UI-DialogBox-Background",
     edgeFile = "Interface\\DialogFrame\\UI-DialogBox-Border",
@@ -85,7 +109,7 @@ function EBL:CreateUI()
   local close = CreateFrame("Button", nil, f, "UIPanelCloseButton")
   close:SetPoint("TOPRIGHT", -6, -6)
 
-  -- Edit box (NO PREFILL)
+  -- Edit box (no prefill)
   local edit = CreateFrame("EditBox", "EBL_AddEditBox", f, "InputBoxTemplate")
   edit:SetSize(170, 20)
   edit:SetAutoFocus(false)
@@ -178,7 +202,7 @@ function EBL:CreateUI()
     end
   end)
 
-  -- Modal behavior: show/hide blocker together with the panel
+  -- Modal: block clicks on FriendsFrame while open
   f:SetScript("OnShow", function()
     if EBL.blocker then EBL.blocker:Show() end
     EBL:RefreshList()
